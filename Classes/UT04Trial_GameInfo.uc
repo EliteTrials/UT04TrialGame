@@ -361,16 +361,43 @@ static function array<string> GetAllLoadHints(optional bool bThisClassOnly)
 static function string GetLoadingHint( PlayerController PC, string MapName, Color ColorHint )
 {
     local UT2K4ServerLoading Vig;
+    local UT04Trial_DrawOpImage MapPanel;
+    local DrawOpText HintOp;
+    local string Hint;
+    local int i;
 
     foreach PC.AllActors( Class'UT2K4ServerLoading', Vig )
     {
-        Vig.Operations.Length = 1;
-        Vig.Operations[0] = new Class'UT04Trial_DrawOpImage';
-        UT04Trial_DrawOpImage(Vig.Operations[0]).Init( MapName );
-        UT04Trial_DrawOpImage(Vig.Operations[0]).Vignette = Vig;
-        UT04Trial_DrawOpImage(Vig.Operations[0]).CurMapHint = super.GetLoadingHint(PC,MapName,ColorHint);
+        for (i = 0; i < Vig.Operations.Length; i++)
+        {
+            MapPanel = UT04Trial_DrawOpImage(Vig.Operations[i]);
+            if (MapPanel != None)
+                break;
+        }
 
-        return UT04Trial_DrawOpImage(Vig.Operations[0]).CurMapHint;
+        if (MapPanel == None)
+        {
+            MapPanel = new(None) Class'UT04Trial_DrawOpImage';
+            Vig.Operations[Vig.Operations.Length] = MapPanel;
+        }
+
+        MapPanel.Init(MapName);
+
+        Hint = super.GetLoadingHint(PC, MapName, ColorHint);
+        if (Vig.Operations.Length > 3)
+        {
+            HintOp = DrawOpText(Vig.Operations[3]);
+            if (HintOp != None)
+            {
+                HintOp.Top = 0.78;
+                HintOp.Lft = 0.05;
+                HintOp.Width = 0.44;
+                HintOp.Height = 0.18;
+                HintOp.Justification = 0;
+            }
+        }
+
+        return Hint;
     }
 
     return super.GetLoadingHint(PC,MapName,ColorHint);
